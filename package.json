@@ -1,0 +1,17 @@
+{
+  "name": "deutsch-lernen-app",
+  "version": "1.0.0",
+  "description": "Premium Glassmorphic German Language Learning Web App",
+  "main": "app.js",
+  "scripts": {
+    "dev": "npx -y http-server -p 3000 -c-1",
+    "start": "npx -y http-server -p 3000 -c-1"
+  },
+  "keywords": [
+    "german",
+    "learning",
+    "web-app"
+  ],
+  "author": "Antigravity",
+  "license": "ISC"
+}

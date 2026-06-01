@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="DeutschLernen - An interactive, gamified German language learning web application featuring sleek glassmorphic designs, speech synthesis, and mini-games.">
+  <title>DeutschLernen - German Language Learning App</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.addEventListener('error', function(e) {
+      alert("JS Error: " + e.message + "\nFile: " + e.filename + "\nLine: " + e.lineno);
+    });
+  </script>
+</head>
+<body>
+
+  <!-- Confetti Canvas Layer -->
+  <canvas id="confetti-canvas" style="position: fixed; top: 0; left: 0; pointer-events: none; z-index: 999; width: 100%; height: 100%;"></canvas>
+
+  <!-- Interactive Popups / Modals -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="glass-card modal-content" id="modal-content-area">
+      <!-- Dynamic modal contents will be injected here -->
+    </div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">D</div>
+        <span class="brand-name">DeutschLernen</span>
+      </div>
+
+      <nav>
+        <ul class="nav-links">
+          <li>
+            <a class="nav-item active" data-view="dashboard">
+              <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+              Dashboard
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" data-view="levels">
+              <svg viewBox="0 0 24 24"><path d="M12 2L2 22h20L12 2zm0 3.99L19.53 19H4.47L12 5.99zM13 16h-2v2h2v-2zm0-6h-2v4h2v-4z"/></svg>
+              CEFR Levels
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" data-view="learn">
+              <svg viewBox="0 0 24 24"><path d="M12 11.55C9.64 9.35 6.48 8 3 8v11c3.48 0 6.64 1.35 9 3.55 2.36-2.2 5.52-3.55 9-3.55V8c-3.48 0-6.64 1.35-9 3.55zM12 8c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3z"/></svg>
+              Learn Vocab
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" data-view="play">
+              <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm4 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+              Mini Games
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" data-view="grammar">
+              <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+              Grammar Guide
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" data-view="scenarios">
+              <svg viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/></svg>
+              Scenario Phrases
+            </a>
+          </li>
+          <li>
+            <a class="nav-item" data-view="achievements">
+              <svg viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v7c0 4.95 3.74 8.97 8.5 9.42.06.01.12.01.18.01s.12 0 .18-.01c4.76-.45 8.5-8.47 8.5-9.42V4c0-1.1-.9-2-2-2zm-6 15c-2.76 0-5-2.24-5-5V6h10v6c0 2.76-2.24 5-5 5z"/></svg>
+              Achievements
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-stats">
+          <div class="stat-item">
+            <span class="stat-label">🔥 Streak:</span>
+            <span class="stat-val stat-streak-val">1 Day</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">⭐ XP:</span>
+            <span class="stat-val stat-xp-val">0 XP</span>
+          </div>
+          <div class="stat-item" style="margin-top: 10px; flex-direction: column; align-items: flex-start; gap: 4px;">
+            <span class="stat-label stat-level-val" style="font-weight: 600;">Level 1</span>
+            <div class="progress-container" style="width: 100%;">
+              <div class="progress-fill" id="level-progress-fill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Window Frame -->
+    <main class="main-content">
+
+      <!-- ==========================================
+           DASHBOARD VIEW
+           ========================================== -->
+      <section id="dashboard-view" class="view-section active">
+        <h1>Guten Tag!</h1>
+        <p class="subtitle">Welcome back to your German language workspace. Let's practice!</p>
+
+        <!-- Interactive Hero Banner Card with 3D Canvas -->
+        <div class="glass-card" style="display: flex; gap: 2rem; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; padding: 2rem;">
+          <div style="flex: 1.2; min-width: 280px;">
+            <h2 style="font-size: 1.8rem; margin-bottom: 8px; background: var(--accent-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Explore Germany & Learn Vocabulary</h2>
+            <p style="color: var(--text-secondary); line-height: 1.6; margin-bottom: 1.5rem; font-size: 1rem;">
+              Practice German levels dynamically. Hover your mouse over the 3D model on the right to interact with our spatial vocabulary crystal, representing structural grammar and vocabulary nodes.
+            </p>
+            <button class="control-btn btn-primary" onclick="app.navigate('levels')" style="width: auto; padding: 12px 24px;">Start Learning CEFR Levels</button>
+          </div>
+          
+          <div style="flex: 1; min-width: 280px; display: flex; gap: 15px; justify-content: center; align-items: center; position: relative; height: 260px;">
+            <img src="brandenburg-gate.png" alt="Brandenburg Gate illustration" style="width: 200px; height: 200px; object-fit: cover; border-radius: 12px; border: 1px solid var(--glass-border); box-shadow: var(--shadow-lg); pointer-events: none;">
+            
+            <div id="threejs-container" style="width: 200px; height: 200px; cursor: grab; position: relative;">
+              <!-- Three.js Canvas injected here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats Overview Row -->
+        <div class="dashboard-grid">
+          <div class="glass-card stat-showcase">
+            <div class="stat-icon-wrapper xp">⭐</div>
+            <div>
+              <h3>Total Experience</h3>
+              <div class="stat-number stat-xp-val">0 XP</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-showcase">
+            <div class="stat-icon-wrapper streak">🔥</div>
+            <div>
+              <h3>Active Streak</h3>
+              <div class="stat-number stat-streak-val">1 Day</div>
+            </div>
+          </div>
+
+          <div class="glass-card stat-showcase">
+            <div class="stat-icon-wrapper level">🎓</div>
+            <div>
+              <h3>Current Level</h3>
+              <div class="stat-number stat-level-val">Level 1</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Grid Launcher -->
+        <h2 class="category-selection-title">CEFR Level Workspaces</h2>
+        <p class="subtitle" style="margin-bottom: 1.2rem;">Select your proficiency level workspace to practice flashcards and test recall.</p>
+        
+        <div class="category-grid">
+          <div class="glass-card category-card" data-level="A1">
+            <div class="category-icon">🌱</div>
+            <h3>A1 - Beginner</h3>
+            <p>Greetings, core pronouns, and basic essentials.</p>
+          </div>
+
+          <div class="glass-card category-card" data-level="A2">
+            <div class="category-icon">🥨</div>
+            <h3>A2 - Elementary</h3>
+            <p>Everyday exchanges: shopping, dining, and food vocabulary.</p>
+          </div>
+
+          <div class="glass-card category-card" data-level="B1">
+            <div class="category-icon">✈️</div>
+            <h3>B1 - Intermediate</h3>
+            <p>Transit systems, booking hotels, and route descriptions.</p>
+          </div>
+
+          <div class="glass-card category-card" data-level="B2">
+            <div class="category-icon">🗣️</div>
+            <h3>B2 - Upper Intermediate</h3>
+            <p>Conversations, emergency terms, and polite queries.</p>
+          </div>
+        </div>
+
+        <div style="margin-top: 3.5rem; text-align: center;">
+          <button class="control-btn btn-secondary" id="reset-stats-btn" style="max-width: 200px; margin: 0 auto; font-size: 0.85rem; padding: 10px;">
+            ⚠️ Reset Learning Stats
+          </button>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           LEARN (FLASHCARDS) VIEW
+           ========================================== -->
+      <section id="learn-view" class="view-section">
+        <div class="deck-container">
+          <div class="deck-header">
+            <button class="control-btn btn-secondary" onclick="app.navigate('dashboard')" style="padding: 8px 14px; font-size: 0.85rem;">
+              ← Dashboard
+            </button>
+            <div class="deck-info" id="card-progress-text">Card 1 of 10</div>
+          </div>
+
+          <!-- 3D Flippable Card Frame -->
+          <div class="flashcard-wrapper">
+            <div class="flashcard" id="vocab-card-container">
+              
+              <!-- FRONT OF FLASHCARD -->
+              <div class="card-face card-front" id="card-front-face">
+                <!-- Injected dynamically by app.js -->
+              </div>
+
+              <!-- BACK OF FLASHCARD -->
+              <div class="card-face card-back" id="card-back-face">
+                <!-- Injected dynamically by app.js -->
+              </div>
+
+            </div>
+          </div>
+
+          <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: -10px;">
+            Click card to flip between German and English
+          </p>
+
+          <!-- card response buttons -->
+          <div class="card-controls">
+            <button class="control-btn btn-danger" id="rate-hard">
+              ❌ Hard (+5 XP)
+            </button>
+            <button class="control-btn btn-secondary" id="rate-medium">
+              ⚖️ Medium (+10 XP)
+            </button>
+            <button class="control-btn btn-success" id="rate-easy">
+              ✓ Easy (+15 XP)
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           PLAY (MINI-GAMES) VIEW
+           ========================================== -->
+      <section id="play-view" class="view-section">
+        <h1>Spielhalle (Games Area)</h1>
+        <p class="subtitle">Challenge yourself to lock in your vocabulary and grammatical memory.</p>
+
+        <!-- Selection Panel -->
+        <div class="game-selection" id="game-selection-panel">
+          
+          <!-- Game 1 Card -->
+          <div class="glass-card game-card">
+            <div class="game-title-group">
+              <span class="game-tag">Vocabulary</span>
+              <h2>Word Matcher</h2>
+              <p style="color: var(--text-secondary); margin-top: 8px; font-size: 0.95rem;">
+                Match the correct pairs of German and English terms. Rapid-fire vocab building.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" id="play-game-matcher" style="margin-top: 1rem;">Play Game</button>
+          </div>
+
+          <!-- Game 2 Card -->
+          <div class="glass-card game-card">
+            <div class="game-title-group">
+              <span class="game-tag">Grammar</span>
+              <h2>Sentence Builder</h2>
+              <p style="color: var(--text-secondary); margin-top: 8px; font-size: 0.95rem;">
+                Reassemble German word blocks into correct syntax order matching the English translation.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" id="play-game-builder" style="margin-top: 1rem;">Play Game</button>
+          </div>
+
+          <!-- Game 3 Card -->
+          <div class="glass-card game-card">
+            <div class="game-title-group">
+              <span class="game-tag">Listening & Spelling</span>
+              <h2>Listen & Spell</h2>
+              <p style="color: var(--text-secondary); margin-top: 8px; font-size: 0.95rem;">
+                Listen carefully to the spoken voice cue and spell the German words correctly.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" id="play-game-spell" style="margin-top: 1rem;">Play Game</button>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------
+             SCREEN 1: Word Matcher
+             ------------------------------------------ -->
+        <div class="game-screen" id="game-matcher-screen">
+          <div class="game-header">
+            <h2>Word Matcher Grid</h2>
+            <button class="control-btn btn-secondary" onclick="app.showGameSelection()" style="padding: 8px 14px; font-size: 0.85rem;">
+              ← Back to Games
+            </button>
+          </div>
+          <p class="subtitle">Match the matching colors! Clear the screen to win 20 XP.</p>
+
+          <div class="matcher-grid" id="matcher-grid">
+            <!-- Populated dynamically by games.js -->
+          </div>
+        </div>
+
+        <!-- ------------------------------------------
+             SCREEN 2: Sentence Builder
+             ------------------------------------------ -->
+        <div class="game-screen" id="game-builder-screen">
+          <div class="game-header">
+            <h2>Sentence Builder</h2>
+            <button class="control-btn btn-secondary" onclick="app.showGameSelection()" style="padding: 8px 14px; font-size: 0.85rem;">
+              ← Back to Games
+            </button>
+          </div>
+
+          <div class="sentence-builder-zone">
+            <!-- English Reference Translation -->
+            <div class="target-translation" id="sentence-translation">
+              "I am drinking a glass of water"
+            </div>
+
+            <!-- Built Sentence Slots -->
+            <div class="builder-drop-area" id="builder-drop-area">
+              <!-- Placed words list -->
+            </div>
+
+            <!-- Scattered Word Bank options -->
+            <div class="word-bank" id="word-bank">
+              <!-- Scrambled word items -->
+            </div>
+
+            <div class="hint-text" id="builder-hint">
+              Hint: Subject + Verb + Object
+            </div>
+
+            <!-- Game Actions -->
+            <div style="display: flex; gap: 12px; max-width: 400px; margin: 0 auto; width: 100%;">
+              <button class="control-btn btn-secondary" id="btn-reset-sentence">Reset</button>
+              <button class="control-btn btn-primary" id="btn-check-sentence">Verify Order</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ------------------------------------------
+             SCREEN 3: Listen & Spell
+             ------------------------------------------ -->
+        <div class="game-screen" id="game-spell-screen">
+          <div class="game-header">
+            <h2>Listen & Spell</h2>
+            <button class="control-btn btn-secondary" onclick="app.showGameSelection()" style="padding: 8px 14px; font-size: 0.85rem;">
+              ← Back to Games
+            </button>
+          </div>
+
+          <div class="spell-container">
+            <!-- Voice playback button -->
+            <div class="audio-trigger-wrapper" id="spell-audio-trigger" title="Play Voice Cue">
+              <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">Click the music icon to hear the German pronunciation</p>
+
+            <!-- Text Input layout -->
+            <div class="spell-input-group">
+              <input type="text" class="text-input" id="spell-input" placeholder="Type what you hear..." autocomplete="off" spellcheck="false">
+              
+              <div class="hint-text" id="spell-hint-display">
+                Need a hint? Click the hint button below.
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div style="display: flex; gap: 12px; width: 100%;">
+              <button class="control-btn btn-secondary" id="btn-spell-hint">Reveal Hint</button>
+              <button class="control-btn btn-primary" id="btn-spell-check">Verify Spelling</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           SCENARIO PHRASES VIEW
+           ========================================== -->
+      <section id="scenarios-view" class="view-section">
+        <h1>Alltagssituationen (Situations)</h1>
+        <p class="subtitle">Practice context-specific dialogues and sentence patterns for daily life in Germany.</p>
+
+        <!-- Scenario Category Selection Tabs -->
+        <div style="display: flex; gap: 10px; margin-bottom: 2rem; overflow-x: auto; padding-bottom: 8px;" id="scenario-tabs">
+          <button class="control-btn btn-primary tab-btn" data-scenario="restaurant">🥨 Im Restaurant</button>
+          <button class="control-btn btn-secondary tab-btn" data-scenario="supermarket">🛒 Im Supermarkt</button>
+          <button class="control-btn btn-secondary tab-btn" data-scenario="directions">🗺️ Wegbeschreibung</button>
+          <button class="control-btn btn-secondary tab-btn" data-scenario="emergency">🚨 Im Notfall</button>
+          <button class="control-btn btn-secondary tab-btn" data-scenario="hotel">🏨 Im Hotel</button>
+          <button class="control-btn btn-secondary tab-btn" data-scenario="doctor">🩺 Beim Arzt</button>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+          <h3 id="scenario-active-title">Im Restaurant (At the Restaurant)</h3>
+          <button class="control-btn btn-secondary" id="btn-toggle-translations" style="font-size: 0.85rem; padding: 8px 16px; width: auto; flex: initial;">
+            👁️ Hide English
+          </button>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 1rem;" id="scenario-phrases-list">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </section>
+
+      <!-- ==========================================
+           GRAMMAR GUIDE VIEW
+           ========================================== -->
+      <section id="grammar-view" class="view-section">
+        <h1>Deutsche Grammatik</h1>
+        <p class="subtitle">Your handy quick-reference for German articles, sentence structures, and verb forms.</p>
+
+        <div class="grammar-grid">
+          
+          <!-- Grammatik: Noun Genders -->
+          <div class="glass-card grammar-card">
+            <h3>Noun Genders & Articles</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.9rem;">
+              German has three grammatical genders: Masculine, Feminine, and Neuter.
+            </p>
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>Gender</th>
+                  <th>Definite Article</th>
+                  <th>Example</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="gender-box der">Masculine</span></td>
+                  <td><strong>der</strong></td>
+                  <td>der Hund <span class="example-tag">(the dog)</span></td>
+                </tr>
+                <tr>
+                  <td><span class="gender-box die">Feminine</span></td>
+                  <td><strong>die</strong></td>
+                  <td>die Katze <span class="example-tag">(the cat)</span></td>
+                </tr>
+                <tr>
+                  <td><span class="gender-box das">Neuter</span></td>
+                  <td><strong>das</strong></td>
+                  <td>das Auto <span class="example-tag">(the car)</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Grammatik: German Cases -->
+          <div class="glass-card grammar-card">
+            <h3>German Cases: Articles Table</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 0.8rem; font-size: 0.9rem;">
+              Articles change by case: <strong>Nominative</strong> (subject), <strong>Accusative</strong> (direct object), and <strong>Dative</strong> (indirect object).
+            </p>
+            <table class="grammar-table" style="font-size: 0.85rem;">
+              <thead>
+                <tr>
+                  <th>Case</th>
+                  <th>Masculine</th>
+                  <th>Feminine</th>
+                  <th>Neuter</th>
+                  <th>Plural</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Nominative</strong></td>
+                  <td><span class="gender-box der" style="margin-right:0;">der</span></td>
+                  <td><span class="gender-box die" style="margin-right:0;">die</span></td>
+                  <td><span class="gender-box das" style="margin-right:0;">das</span></td>
+                  <td><span class="gender-box die" style="margin-right:0; background:rgba(255,255,255,0.06); color:var(--text-primary); border:1px solid rgba(255,255,255,0.15)">die</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Accusative</strong></td>
+                  <td><strong style="color: var(--danger);">den</strong></td>
+                  <td>die</td>
+                  <td>das</td>
+                  <td>die</td>
+                </tr>
+                <tr>
+                  <td><strong>Dative</strong></td>
+                  <td><strong style="color: var(--accent-fuchsia);">dem</strong></td>
+                  <td><strong style="color: var(--accent-fuchsia);">der</strong></td>
+                  <td><strong style="color: var(--accent-fuchsia);">dem</strong></td>
+                  <td><strong style="color: var(--accent-fuchsia);">den (+n)</strong></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Grammatik: Verb Conjugation - sein -->
+          <div class="glass-card grammar-card">
+            <h3>Essential Verb: <em>sein</em> (to be)</h3>
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>Pronoun</th>
+                  <th>Verb Form</th>
+                  <th>English</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ich <span class="example-tag">(I)</span></td>
+                  <td><strong>bin</strong></td>
+                  <td>I am</td>
+                </tr>
+                <tr>
+                  <td>du <span class="example-tag">(you - inf.)</span></td>
+                  <td><strong>bist</strong></td>
+                  <td>you are</td>
+                </tr>
+                <tr>
+                  <td>er/sie/es <span class="example-tag">(he/she/it)</span></td>
+                  <td><strong>ist</strong></td>
+                  <td>he/she/it is</td>
+                </tr>
+                <tr>
+                  <td>wir <span class="example-tag">(we)</span></td>
+                  <td><strong>sind</strong></td>
+                  <td>we are</td>
+                </tr>
+                <tr>
+                  <td>ihr <span class="example-tag">(you - pl.)</span></td>
+                  <td><strong>seid</strong></td>
+                  <td>you all are</td>
+                </tr>
+                <tr>
+                  <td>sie/Sie <span class="example-tag">(they/You - form.)</span></td>
+                  <td><strong>sind</strong></td>
+                  <td>they / you are</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Grammatik: Verb Conjugation - haben -->
+          <div class="glass-card grammar-card">
+            <h3>Essential Verb: <em>haben</em> (to have)</h3>
+            <table class="grammar-table">
+              <thead>
+                <tr>
+                  <th>Pronoun</th>
+                  <th>Verb Form</th>
+                  <th>English</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ich <span class="example-tag">(I)</span></td>
+                  <td><strong>habe</strong></td>
+                  <td>I have</td>
+                </tr>
+                <tr>
+                  <td>du <span class="example-tag">(you - inf.)</span></td>
+                  <td><strong>hast</strong></td>
+                  <td>you have</td>
+                </tr>
+                <tr>
+                  <td>er/sie/es <span class="example-tag">(he/she/it)</span></td>
+                  <td><strong>hat</strong></td>
+                  <td>he/she/it has</td>
+                </tr>
+                <tr>
+                  <td>wir <span class="example-tag">(we)</span></td>
+                  <td><strong>haben</strong></td>
+                  <td>we have</td>
+                </tr>
+                <tr>
+                  <td>ihr <span class="example-tag">(you - pl.)</span></td>
+                  <td><strong>habt</strong></td>
+                  <td>you all have</td>
+                </tr>
+                <tr>
+                  <td>sie/Sie <span class="example-tag">(they/You - form.)</span></td>
+                  <td><strong>haben</strong></td>
+                  <td>they / you have</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Grammatik: Sentence Rules (V2) -->
+          <div class="glass-card grammar-card">
+            <h3>Verb-Second (V2) Rule</h3>
+            <p style="color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem; margin-bottom: 12px;">
+              In declarative sentences, the conjugated verb <strong>always</strong> takes the second logical position.
+            </p>
+            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+              <span class="example-tag" style="display:block; margin-bottom:4px;">Position 1 &rarr; Position 2 (Verb) &rarr; Rest</span>
+              <strong style="color: var(--success);">Ich</strong> <strong style="color: var(--accent-fuchsia);">trinke</strong> Wasser.
+              <span class="example-tag" style="display:block; margin-top:8px;">If you start with time or location, verb stays at Pos 2:</span>
+              <strong style="color: var(--success);">Heute</strong> <strong style="color: var(--accent-fuchsia);">trinke</strong> ich Wasser.
+            </div>
+          </div>
+
+          <!-- Grammatik: Modal Verbs Satzklammer -->
+          <div class="glass-card grammar-card">
+            <h3>Modal Verbs Bracket Rule</h3>
+            <p style="color: var(--text-secondary); line-height: 1.6; font-size: 0.95rem; margin-bottom: 12px;">
+              Modal verbs (e.g. <em>können</em> - can, <em>müssen</em> - must) conjugate in position 2 and push the action verb to the <strong>very end</strong> of the sentence in its infinitive form.
+            </p>
+            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); padding: 12px; border-radius: 8px;">
+              <span class="example-tag" style="display:block; margin-bottom:4px;">Subject &rarr; Modal Verb (Pos 2) &rarr; Objects &rarr; Main Verb (End)</span>
+              Ich <strong style="color: var(--accent-fuchsia);">kann</strong> ein bisschen Deutsch <strong style="color: var(--success);">sprechen</strong>.
+              <span class="example-tag" style="display:block; margin-top:8px;">Literal: "I can a little German speak."</span>
+            </div>
+          </div>
+
+          <!-- Grammatik: Regular Verb Conjugations -->
+          <div class="glass-card grammar-card">
+            <h3>Regular Verbs (e.g. <em>spielen</em> - to play)</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 8px;">
+              Regular verbs conjugate by dropping the suffix <strong>-en</strong> from their root (<em>spiel-</em>) and adding suffix stems:
+            </p>
+            <table class="grammar-table">
+              <tbody>
+                <tr><td>ich</td><td>spiel-<strong>e</strong></td><td>&rarr; ich spiele</td></tr>
+                <tr><td>du</td><td>spiel-<strong>st</strong></td><td>&rarr; du spielst</td></tr>
+                <tr><td>er/sie/es</td><td>spiel-<strong>t</strong></td><td>&rarr; er spielt</td></tr>
+                <tr><td>wir</td><td>spiel-<strong>en</strong></td><td>&rarr; wir spielen</td></tr>
+                <tr><td>ihr</td><td>spiel-<strong>t</strong></td><td>&rarr; ihr spielt</td></tr>
+                <tr><td>sie/Sie</td><td>spiel-<strong>en</strong></td><td>&rarr; sie spielen</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==========================================
+           CEFR LEVELS VIEW
+           ========================================== -->
+      <section id="levels-view" class="view-section">
+        <h1>CEFR Niveaustufen (Learning Levels)</h1>
+        <p class="subtitle">Structured content paths aligned with the Common European Framework of Reference for Languages.</p>
+
+        <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+          
+          <!-- Level A1 -->
+          <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <span class="gender-box das" style="font-size: 0.9rem; padding: 6px 12px; margin-right: 0;">Level A1</span>
+                <strong style="font-size: 1.2rem; color: var(--text-primary);">Beginner (Anfänger)</strong>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Learn core foundations: greetings, basic personal questions, everyday pronouns, and essential objects.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" onclick="app.startLevel('A1')" style="width: auto; flex: initial; padding: 12px 24px;">Practice A1 Vocab</button>
+          </div>
+
+          <!-- Level A2 -->
+          <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <span class="gender-box der" style="font-size: 0.9rem; padding: 6px 12px; margin-right: 0;">Level A2</span>
+                <strong style="font-size: 1.2rem; color: var(--text-primary);">Elementary (Grundlegende Kenntnisse)</strong>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Everyday transactions: food, shopping dialogue, simple questions, and basic spatial vocabulary.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" onclick="app.startLevel('A2')" style="width: auto; flex: initial; padding: 12px 24px;">Practice A2 Vocab</button>
+          </div>
+
+          <!-- Level B1 -->
+          <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <span class="gender-box die" style="font-size: 0.9rem; padding: 6px 12px; margin-right: 0;">Level B1</span>
+                <strong style="font-size: 1.2rem; color: var(--text-primary);">Intermediate (Mittelstufe)</strong>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Travel with ease: navigating transit hubs, checking into hotels, ticketing vocabulary, and describing routes.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" onclick="app.startLevel('B1')" style="width: auto; flex: initial; padding: 12px 24px;">Practice B1 Vocab</button>
+          </div>
+
+          <!-- Level B2 -->
+          <div class="glass-card" style="display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 250px;">
+              <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                <span class="gender-box die" style="font-size: 0.9rem; padding: 6px 12px; margin-right: 0; background: rgba(139, 92, 246, 0.15); color: var(--accent-violet); border-color: rgba(139, 92, 246, 0.3);">Level B2</span>
+                <strong style="font-size: 1.2rem; color: var(--text-primary);">Upper Intermediate (Selbstständige Sprachanwendung)</strong>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 0.95rem;">
+                Polite interactions: express opinions, clarify misunderstandings, conduct conversations, and handle emergency alerts.
+              </p>
+            </div>
+            <button class="control-btn btn-primary" onclick="app.startLevel('B2')" style="width: auto; flex: initial; padding: 12px 24px;">Practice B2 Vocab</button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==========================================
+           ACHIEVEMENTS VIEW
+           ========================================== -->
+      <section id="achievements-view" class="view-section">
+        <h1>Unlocked Achievements</h1>
+        <p class="subtitle">Track your milestones and badges unlocked while practicing vocabulary and spelling.</p>
+
+        <div class="achievements-grid" id="achievements-grid">
+          <!-- Filled dynamically by app.js -->
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Loading JS Scripts -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="vocab-data.js"></script>
+  <script src="games.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
